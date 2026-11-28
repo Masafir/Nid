@@ -653,6 +653,13 @@ int Run(bool startHidden) {
         return 1;
     state.hwnd = hwnd;
     state.dpi = static_cast<float>(GetDpiForWindow(hwnd));
+    // Icônes à la taille exacte de l'échelle de l'écran, pour la barre des tâches et Alt+Tab.
+    UINT dpi = GetDpiForWindow(hwnd);
+    for (auto [which, metric] : {std::pair{ICON_BIG, SM_CXICON}, std::pair{ICON_SMALL, SM_CXSMICON}}) {
+        int size = GetSystemMetricsForDpi(metric, dpi);
+        if (auto icon = static_cast<HICON>(LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON, size, size, 0)))
+            SendMessageW(hwnd, WM_SETICON, which, reinterpret_cast<LPARAM>(icon));
+    }
     ApplyWindowTheme();
     // Laisse passer les messages des instances non élevées vers une instance administrateur.
     ChangeWindowMessageFilterEx(hwnd, WM_NID_SHOW, MSGFLT_ALLOW, nullptr);

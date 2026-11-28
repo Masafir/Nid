@@ -1,4 +1,6 @@
 """Génère assets/nid.png et assets/nid.ico (Pillow requis)."""
+import io
+import struct
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -32,5 +34,42 @@ d.rounded_rectangle((mid + g // 2, (T + B) // 2 + g // 2, R, B), radius=48, fill
 d.arc((150, 430, S - 150, 880), start=20, end=160, fill=white, width=56)
 
 icon.resize((256, 256), Image.LANCZOS).save(root / "nid.png")
-icon.save(root / "nid.ico", sizes=[(16, 16), (20, 20), (24, 24), (32, 32), (48, 48), (64, 64), (256, 256)])
+
+
+def dib(img):
+    """Entrée ICO au format bitmap (BGRA + masque) : celui qu'attendent la barre des tâches
+    et l'Explorateur pour les petites tailles. Pillow n'écrit que du PNG."""
+    w, h = img.size
+    header = struct.pack("<IiiHHIIiiII", 40, w, h * 2, 1, 32, 0, 0, 0, 0, 0, 0)
+    px = img.load()
+    rows = []
+    for y in range(h - 1, -1, -1):  # de bas en haut
+        rows.append(b"".join(struct.pack("BBBB", px[x, y][2], px[x, y][1], px[x, y][0], px[x, y][3]) for x in range(w)))
+    stride = ((w + 31) // 32) * 4
+    mask = bytearray()
+    for y in range(h - 1, -1, -1):
+        bits = bytearray(stride)
+        for x in range(w):
+            if px[x, y][3] == 0:
+                bits[x // 8] |= 0x80 >> (x % 8)
+        mask += bits
+    return header + b"".join(rows) + bytes(mask)
+
+
+sizes = [16, 20, 24, 32, 40, 48, 64, 96, 256]
+entries = []
+for s in sizes:
+    img = icon.resize((s, s), Image.LANCZOS)
+    if s == 256:
+        buf = io.BytesIO()
+        img.save(buf, "PNG")
+        entries.append((s, buf.getvalue()))
+    else:
+        entries.append((s, dib(img)))
+out = struct.pack("<HHH", 0, 1, len(entries))
+offset = 6 + 16 * len(entries)
+for s, data in entries:
+    out += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(data), offset)
+    offset += len(data)
+(root / "nid.ico").write_bytes(out + b"".join(d for _, d in entries))
 print("ok")
