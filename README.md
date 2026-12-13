@@ -8,10 +8,16 @@
 
 Un petit utilitaire natif pour Windows : choisissez sur quel écran vont vos fenêtres, rangez-les en mosaïque en un clic, et ne perdez plus jamais une fenêtre sur un écran que vous ne voyez pas.
 
-![Version](https://img.shields.io/badge/version-0.1.0-648cff)
+![Version](https://img.shields.io/badge/version-1.0.0-648cff)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
 ![Licence](https://img.shields.io/badge/licence-MIT-38a169)
+
+<br />
+
+[![Télécharger Nid pour Windows](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Nid%201.0.0%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-Setup.exe)
+
+<sub>Installateur, 2,2 Mo · [Version portable (zip)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-x64.zip) · [Toutes les versions](https://github.com/Masafir/Nid/releases)</sub>
 
 </div>
 
@@ -27,6 +33,12 @@ Nid règle ce problème de deux façons :
 - **Une interface montre vos écrans et vos fenêtres.** Elle s'ouvre toujours sur l'écran principal. Vous choisissez où placer chaque fenêtre en quelques clics.
 
 L'exécutable fait environ 330 Ko : C++20, Win32, Direct2D et les miniatures DWM de Windows. Il ne dépend d'aucun runtime .NET, Electron ou navigateur. En arrière-plan, Nid occupe environ 2 Mo de mémoire privée.
+
+## Installer
+
+Téléchargez **`Nid-1.0.0-Setup.exe`** depuis la page [Releases](https://github.com/Masafir/Nid/releases) et lancez-le. L'installation se fait dans votre compte Windows, sans droits administrateur. Elle ajoute Nid au menu Démarrer et propose de le lancer à l'ouverture de session, dans la zone de notification. On désinstalle Nid depuis Paramètres > Applications.
+
+Vous préférez une version portable ? Prenez `Nid-1.0.0-x64.zip`, décompressez-le et lancez `Nid.exe`.
 
 ## Ce que vous pouvez faire
 
@@ -77,7 +89,7 @@ Prérequis : Visual Studio Build Tools 2022 ou plus récent, avec le composant C
 .\build.ps1
 ```
 
-L'exécutable est produit dans `dist\Nid.exe`, avec le runtime MSVC lié statiquement (`/MT`). L'icône se régénère avec `python tools\make_icon.py` (Pillow requis). Les réglages sont stockés dans `%APPDATA%\Nid\settings.ini`.
+L'exécutable est produit dans `dist\Nid.exe`, avec le runtime MSVC lié statiquement (`/MT`). Pour produire l'installateur et l'archive portable dans `dist\`, lancez `.\packaging\build-release.ps1`. Il faut [Inno Setup 6](https://jrsoftware.org/isinfo.php). L'icône se régénère avec `python tools\make_icon.py` (Pillow requis). Les réglages sont stockés dans `%APPDATA%\Nid\settings.ini`.
 
 | Modification | Fichier |
 | :--- | :--- |
