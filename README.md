@@ -1,116 +1,118 @@
 <div align="center">
 
-<img src="assets/nid.png" alt="Icône de Nid" width="128" />
+<img src="assets/nid.png" alt="Nid icon" width="128" />
 
 # Nid
 
-**Chaque fenêtre à sa place.**
+**Every window in its place.**
 
-Un petit utilitaire natif pour Windows : choisissez sur quel écran vont vos fenêtres, rangez-les en mosaïque en un clic, et ne perdez plus jamais une fenêtre sur un écran que vous ne voyez pas.
+A small native utility for Windows: choose which screen your windows go to, tile them in one click, and never lose a window on a screen you can't see again.
 
 ![Version](https://img.shields.io/badge/version-1.0.0-648cff)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
-![Licence](https://img.shields.io/badge/licence-MIT-38a169)
+![License](https://img.shields.io/badge/license-MIT-38a169)
 
 <br />
 
-[![Télécharger Nid pour Windows](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Nid%201.0.0%20pour%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-Setup.exe)
+[![Download Nid for Windows](https://img.shields.io/badge/Download-Nid%201.0.0%20for%20Windows-2D68DC?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-Setup.exe)
 
-<sub>Installateur, 2,2 Mo · [Version portable (zip)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-x64.zip) · [Toutes les versions](https://github.com/Masafir/Nid/releases)</sub>
+<sub>Installer, 2.2 MB · [Portable version (zip)](https://github.com/Masafir/Nid/releases/download/v1.0.0/Nid-1.0.0-x64.zip) · [All versions](https://github.com/Masafir/Nid/releases)</sub>
+
+<sub>The interface is in French for now.</sub>
 
 </div>
 
 ---
 
-## Pourquoi Nid ?
+## Why Nid?
 
-Un écran partagé avec un autre ordinateur pose un problème bien connu. Windows croit que l'écran est toujours disponible alors qu'il affiche l'autre machine. Les fenêtres et les boîtes de dialogue s'y ouvrent donc, et on ne peut plus les voir ni les rapatrier.
+Sharing a screen with another computer causes a well-known problem. Windows thinks the screen is still available while it is actually showing the other machine. Windows and dialog boxes therefore open there, where you can neither see them nor bring them back.
 
-Nid règle ce problème de deux façons :
+Nid solves this in two ways:
 
-- **Un écran peut être « masqué ».** Tout ce qui s'y ouvre ou y atterrit revient aussitôt sur l'écran principal, sans voler le focus.
-- **Une interface montre vos écrans et vos fenêtres.** Elle s'ouvre toujours sur l'écran principal. Vous choisissez où placer chaque fenêtre en quelques clics.
+- **A screen can be “hidden”.** Anything that opens or lands on it comes straight back to the main screen, without stealing focus.
+- **An interface shows your screens and your windows.** It always opens on the main screen, and you choose where each window goes in a few clicks.
 
-L'exécutable fait environ 330 Ko : C++20, Win32, Direct2D et les miniatures DWM de Windows. Il ne dépend d'aucun runtime .NET, Electron ou navigateur. En arrière-plan, Nid occupe environ 2 Mo de mémoire privée.
+The executable is about 330 KB: C++20, Win32, Direct2D and the Windows DWM thumbnails. It needs no .NET, Electron or browser runtime. In the background, Nid uses about 2 MB of private memory.
 
-## Installer
+## Install
 
-Téléchargez **`Nid-1.0.0-Setup.exe`** depuis la page [Releases](https://github.com/Masafir/Nid/releases) et lancez-le. L'installation se fait dans votre compte Windows, sans droits administrateur. Elle ajoute Nid au menu Démarrer et propose de le lancer à l'ouverture de session, dans la zone de notification. On désinstalle Nid depuis Paramètres > Applications.
+Download **`Nid-1.0.0-Setup.exe`** from the [Releases](https://github.com/Masafir/Nid/releases) page and run it. It installs into your Windows account, without administrator rights. It adds Nid to the Start menu and offers to start it when you sign in, in the notification area. Uninstall Nid from Settings > Apps.
 
-Vous préférez une version portable ? Prenez `Nid-1.0.0-x64.zip`, décompressez-le et lancez `Nid.exe`.
+Prefer a portable version? Get `Nid-1.0.0-x64.zip`, unzip it and run `Nid.exe`.
 
-## Ce que vous pouvez faire
+## What you can do
 
-- **Voir vos écrans dessinés à l'échelle**, avec la position de chaque fenêtre, et **toutes vos fenêtres en aperçu en direct**.
-- **Envoyer des fenêtres vers un écran.** Cliquez sur les fenêtres pour les choisir, puis sur un écran ; ou glissez une fenêtre directement sur un écran.
-- **Choisir la disposition :**
-  - **Mosaïque** : l'écran est partagé. Deux fenêtres font deux moitiés, trois font trois colonnes, quatre font quatre carrés ; au-delà, Nid fait une grille. Les fenêtres sont placées dans l'ordre où vous les avez choisies.
-  - **Plein écran** : chaque fenêtre est agrandie sur l'écran choisi. On passe de l'une à l'autre avec `Alt+Tab`.
-  - **Garder la taille** : la fenêtre est simplement centrée sur l'écran choisi.
-- **Organiser un écran d'un clic** : le bouton **Mosaïque** de chaque écran range toutes les fenêtres qui s'y trouvent.
-- **Masquer un écran** quand il sert à un autre ordinateur. Ses fenêtres reviennent sur l'écran principal, y compris celles qui sont agrandies ou réduites.
-- **Tout rapatrier** sur l'écran principal en un clic ou avec un raccourci.
+- **See your screens drawn to scale**, with the position of each window, and **live previews of all your windows**.
+- **Send windows to a screen.** Click windows to select them, then click a screen; or drag a window straight onto a screen.
+- **Choose the layout:**
+  - **Mosaïque** (tiles): the screen is shared. Two windows make two halves, three make three columns, four make four squares; beyond that, Nid makes a grid. Windows are placed in the order you selected them.
+  - **Plein écran** (full screen): each window is maximized on the chosen screen. Switch between them with `Alt+Tab`.
+  - **Garder la taille** (keep size): the window is simply centered on the chosen screen.
+- **Tidy a screen in one click**: the **Mosaïque** button on each screen tiles all the windows on it.
+- **Hide a screen** while another computer is using it. Its windows come back to the main screen, including maximized and minimized ones.
+- **Bring everything back** to the main screen with one click or a shortcut.
 
-## Raccourcis
+## Shortcuts
 
-Les raccourcis fonctionnent partout, même quand l'interface de Nid est fermée.
+These shortcuts work everywhere, even when Nid's interface is closed.
 
-| Raccourci | Action |
+| Shortcut | Action |
 | :--- | :--- |
-| `Ctrl+Alt+N` | Ouvrir Nid (sur l'écran principal) |
-| `Ctrl+Alt+H` | Masquer les écrans secondaires, ou les réafficher |
-| `Ctrl+Alt+R` | Rapatrier toutes les fenêtres sur l'écran principal |
+| `Ctrl+Alt+N` | Open Nid (on the main screen) |
+| `Ctrl+Alt+H` | Hide the secondary screens, or show them again |
+| `Ctrl+Alt+R` | Bring all windows back to the main screen |
 
-Dans la fenêtre de Nid :
+In the Nid window:
 
-| Geste | Action |
+| Gesture | Action |
 | :--- | :--- |
-| Clic sur une fenêtre | La choisir, ou annuler ce choix |
-| Glisser une fenêtre sur un écran | L'y envoyer, avec toute la sélection si elle était choisie |
-| Double-clic | Afficher cette fenêtre |
-| Clic droit | Menu : envoyer vers un écran, afficher, réduire |
-| `Ctrl+A` | Tout choisir |
-| `Échap` | Effacer la sélection, puis fermer l'interface |
+| Click a window | Select or deselect it |
+| Drag a window onto a screen | Send it there, along with the whole selection if it was selected |
+| Double-click | Show that window |
+| Right-click | Menu: send to a screen, show, minimize |
+| `Ctrl+A` | Select all |
+| `Esc` | Clear the selection, then close the interface |
 
-## Au quotidien
+## Day to day
 
-1. Lancez `Nid.exe`.
-2. Fermer la fenêtre ne quitte pas Nid : il reste dans la zone de notification. L'icône donne accès au masquage de chaque écran, au rapatriement et au lancement à l'ouverture de session.
-3. Quand vous basculez l'écran secondaire sur l'autre ordinateur, appuyez sur `Ctrl+Alt+H`. Au retour, appuyez de nouveau sur `Ctrl+Alt+H`.
+1. Run `Nid.exe`.
+2. Closing the window does not quit Nid: it stays in the notification area. From its icon you can hide each screen, bring windows back and set Nid to start when you sign in.
+3. When you switch the secondary screen to the other computer, press `Ctrl+Alt+H`. When you come back, press `Ctrl+Alt+H` again.
 
-Le masquage est conservé d'un démarrage à l'autre. Si un écran est débranché, Nid l'oublie le temps de son absence ; dans tous les cas, au moins un écran reste visible.
+Hidden screens are remembered between starts. If a screen is unplugged, Nid ignores it while it is away; in every case, at least one screen stays visible.
 
-## Compiler
+## Build
 
-Prérequis : Visual Studio Build Tools 2022 ou plus récent, avec le composant C++ Desktop, CMake et le Windows SDK.
+Requirements: Visual Studio Build Tools 2022 or later with the C++ Desktop component, CMake and the Windows SDK.
 
 ```powershell
 .\build.ps1
 ```
 
-L'exécutable est produit dans `dist\Nid.exe`, avec le runtime MSVC lié statiquement (`/MT`). Pour produire l'installateur et l'archive portable dans `dist\`, lancez `.\packaging\build-release.ps1`. Il faut [Inno Setup 6](https://jrsoftware.org/isinfo.php). L'icône se régénère avec `python tools\make_icon.py` (Pillow requis). Les réglages sont stockés dans `%APPDATA%\Nid\settings.ini`.
+The executable is written to `dist\Nid.exe`, with the MSVC runtime linked statically (`/MT`). To produce the installer and the portable archive in `dist\`, run `.\packaging\build-release.ps1`, which needs [Inno Setup 6](https://jrsoftware.org/isinfo.php). Regenerate the icon with `python tools\make_icon.py` (requires Pillow). Settings are stored in `%APPDATA%\Nid\settings.ini`.
 
-| Modification | Fichier |
+| To change | File |
 | :--- | :--- |
-| Écrans, noms et identifiants stables | `src/core/monitors.cpp` |
-| Liste des fenêtres, déplacement, agrandissement | `src/core/window_ops.cpp` |
-| Découpage de la mosaïque | `src/core/layout.cpp` |
-| Protection des écrans masqués | `src/core/guard.cpp` |
-| Réglages et lancement à l'ouverture de session | `src/core/settings.cpp` |
-| Dessin et mise en page | `src/ui/render.cpp` |
-| Messages, actions, raccourcis globaux | `src/ui/window.cpp` |
-| Zone de notification et menu | `src/ui/tray.cpp` |
+| Screens, names and stable identifiers | `src/core/monitors.cpp` |
+| Window list, moving, maximizing | `src/core/window_ops.cpp` |
+| Tile layout | `src/core/layout.cpp` |
+| Hidden screen protection | `src/core/guard.cpp` |
+| Settings and start at sign-in | `src/core/settings.cpp` |
+| Drawing and layout | `src/ui/render.cpp` |
+| Messages, actions, global shortcuts | `src/ui/window.cpp` |
+| Notification area and menu | `src/ui/tray.cpp` |
 
-## Limites actuelles
+## Current limitations
 
-- **Windows ne sait pas que l'écran affiche un autre ordinateur** : le masquage se fait à la main, d'un raccourci. Une détection automatique de l'entrée active de l'écran (DDC/CI) est envisagée, mais elle dépend du modèle d'écran.
-- **Fenêtres lancées en administrateur** : Windows interdit à une application normale de les déplacer. Nid les signale par un bouclier rouge. Si besoin, utilisez **⋯ → Relancer en administrateur**.
-- **Tailles imposées** : certaines fenêtres refusent d'être plus petites qu'une taille minimale et peuvent déborder de leur case de mosaïque.
-- **La souris** peut toujours passer sur l'écran masqué ; seules les fenêtres en sont protégées.
-- Nid a été testé sur **une seule machine** : Windows 11, un écran 4K à 150 % et un écran 1080p à 100 %.
-- L'exécutable n'est **pas signé** : Windows SmartScreen peut afficher un avertissement.
+- **Windows does not know that the screen is showing another computer**: hiding it is manual, with a shortcut. Automatic detection of the screen's active input (DDC/CI) is being considered, but it depends on the screen model.
+- **Windows running as administrator**: Windows does not let a normal app move them. Nid marks them with a red shield. If needed, use **⋯ → Relancer en administrateur** (restart as administrator).
+- **Minimum sizes**: some windows refuse to shrink below a given size and may spill out of their tile.
+- **The mouse** can still move onto the hidden screen; only windows are kept off it.
+- Nid has been tested on **a single machine**: Windows 11, a 4K screen at 150% and a 1080p screen at 100%.
+- The executable is **not signed**: Windows SmartScreen may show a warning.
 
-## Licence
+## License
 
 MIT.
