@@ -10,9 +10,9 @@ namespace nid::ui {
 namespace {
 
 constexpr float kPad = 24.f;
-constexpr float kMapH = 230.f;
-constexpr float kCardW = 220.f, kCardH = 184.f, kGap = 14.f;
-constexpr float kFooterH = 76.f;
+constexpr float kMapH = 226.f;
+constexpr float kCardW = 220.f, kCardH = 168.f, kGap = 14.f;
+constexpr float kFooterH = 64.f;
 
 // Glyphes Segoe Fluent Icons / MDL2.
 constexpr wchar_t kMore = 0xE712, kCheck = 0xE73E, kKeep = 0xE73F, kFull = 0xE740, kTiles = 0xECA5, kView = 0xE890,
@@ -225,11 +225,28 @@ std::wstring Plural(int n, const wchar_t* one, const wchar_t* many) {
 // ---------------------------------------------------------------------------------------------
 // Carte des écrans
 
-void DrawScreens(D2D1_RECT_F area) {
+// Une couleur par écran, la même sur le plan, dans la liste et sur les fenêtres.
+D2D1_COLOR_F ScreenColor(const Monitor& m) {
+    constexpr uint32_t kColors[] = {0xF2A93B, 0x1FAE93, 0xEF6A5B, 0x3F8CF0};
+    return m.hidden ? app->theme.faint : Hex(kColors[(m.number + 3) % 4]);
+}
+
+void ScreenNumber(const Monitor& m, float x, float y, float size) {
+    auto r = Rect(x, y, x + size, y + size);
+    Fill(r, size / 2, ScreenColor(m));
+    Text(std::to_wstring(m.number), app->number.Get(), r, Hex(0x1B1230), DWRITE_TEXT_ALIGNMENT_CENTER);
+}
+
+// Vrai si un clic ou un dépôt enverrait des fenêtres sur cet écran.
+bool Targeted(int screen) {
+    if (app->dragging)
+        return app->dropScreen == screen;
+    return Selected() && !app->monitors[screen].hidden && Hovered(Action::Screen, screen);
+}
+
+// Plan : les écrans à l'échelle, avec leurs fenêtres.
+void DrawMap(D2D1_RECT_F area) {
     const auto& t = app->theme;
-    app->screenRects.assign(app->monitors.size(), {});
-    if (app->monitors.empty())
-        return;
     RECT v = app->monitors.front().bounds;
     for (const auto& m : app->monitors)
         UnionRect(&v, &v, &m.bounds);
@@ -240,74 +257,99 @@ void DrawScreens(D2D1_RECT_F area) {
         return Rect(ox + (r.left - v.left) * k, oy + (r.top - v.top) * k, ox + (r.right - v.left) * k,
                     oy + (r.bottom - v.top) * k);
     };
-    const int selected = Selected();
-    const Monitor* home = guard::Home(app->monitors);
-
     for (size_t i = 0; i < app->monitors.size(); ++i) {
         const auto& m = app->monitors[i];
         const int idx = static_cast<int>(i);
-        auto r = Deflate(map(m.bounds), 5);
+        auto r = Deflate(map(m.bounds), 4);
         app->screenRects[i] = r;
-        bool dropHot = app->dragging && app->dropScreen == idx;
-        bool sendHot = !app->dragging && selected && !m.hidden && Hovered(Action::Screen, idx);
+        const bool hot = Targeted(idx);
+        const auto color = ScreenColor(m);
         AddHit(r, Action::Screen, idx);
-
-        // Fond : l'écran masqué est grisé et pointillé.
         if (m.hidden) {
-            Fill(r, 12, WithAlpha(t.track, 0.6f));
-            Stroke(r, 12, t.faint, 1.5f, app->dashed.Get());
+            Fill(r, 10, WithAlpha(t.track, 0.5f));
+            Stroke(r, 10, t.faint, 1.5f, app->dashed.Get());
+            Icon(kHide, r, t.faint, true);
         } else {
-            Fill(r, 12, dropHot || sendHot ? WithAlpha(t.accent, app->dark ? 0.16f : 0.08f) : t.surface);
-            Stroke(r, 12, dropHot || sendHot ? t.accent : t.border, dropHot || sendHot ? 2.f : 1.f);
+            Fill(r, 10, WithAlpha(color, hot ? 0.34f : app->dark ? 0.12f : 0.16f));
+            // Fenêtres, de la plus profonde à la plus haute.
+            app->target->PushAxisAlignedClip(Deflate(r, 2), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+            for (auto it = app->cards.rbegin(); it != app->cards.rend(); ++it) {
+                if (it->screen != idx || it->win.minimized)
+                    continue;
+                auto w = Deflate(map(it->win.frame), 2);
+                Fill(w, 5, t.surface);
+                if (it->selected)
+                    Fill(w, 5, WithAlpha(t.accent, 0.25f));
+                Stroke(w, 5, it->selected ? t.accent : WithAlpha(t.ink, 0.28f), it->selected ? 2.f : 1.f);
+                const float cx = (w.left + w.right) / 2, cy = (w.top + w.bottom) / 2;
+                if (w.right - w.left > 34 && w.bottom - w.top > 34)
+                    DrawAppIcon(*it, Rect(cx - 11, cy - 11, cx + 11, cy + 11));
+            }
+            app->target->PopAxisAlignedClip();
+            Stroke(r, 10, color, hot ? 3.f : 2.f);
         }
-
-        // Fenêtres en miniature, de la plus profonde à la plus haute.
-        app->target->PushAxisAlignedClip(Deflate(r, 2), D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-        for (auto it = app->cards.rbegin(); it != app->cards.rend(); ++it) {
-            if (it->screen != idx || it->win.minimized)
-                continue;
-            auto w = Deflate(map(it->win.frame), 1);
-            Fill(w, 3, it->selected ? WithAlpha(t.accent, 0.30f) : WithAlpha(t.ink, app->dark ? 0.10f : 0.06f));
-            Stroke(w, 3, it->selected ? t.accent : WithAlpha(t.ink, 0.22f));
+        ScreenNumber(m, r.left + 8, r.top + 8, 24);
+        if (hot && r.bottom - r.top > 80) {
+            std::wstring_view label = app->dragging ? L"Relâchez pour placer ici" : L"Envoyer ici";
+            const float w = std::min(r.right - r.left - 12, TextWidth(app->button.Get(), label) + 28);
+            const float cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+            auto pill = Rect(cx - w / 2, cy - 16, cx + w / 2, cy + 16);
+            Fill(pill, 16, t.accent);
+            Text(label, app->button.Get(), pill, t.accentInk, DWRITE_TEXT_ALIGNMENT_CENTER);
         }
-        app->target->PopAxisAlignedClip();
-
-        // Étiquette : numéro, nom, état, sur une plaque qui la détache des miniatures.
-        float lx = r.left + 12, ly = r.top + 10;
-        {
-            std::wstring probe = m.primary ? L"Principal · 00 fenêtres" : L"Masqué · autre ordinateur";
-            float pw = std::max(TextWidth(app->bodyBold.Get(), m.name), TextWidth(app->caption.Get(), probe));
-            auto plate = Rect(r.left + 4, r.top + 4, std::min(r.right - 4, lx + 34 + pw + 10), ly + 34);
-            Fill(plate, 9, m.hidden ? WithAlpha(t.track, 0.9f) : t.surface);
-        }
-        auto num = Rect(lx, ly, lx + 26, ly + 26);
-        Fill(num, 13, m.hidden ? t.faint : &m == home ? t.accent : WithAlpha(t.ink, 0.75f));
-        Text(std::to_wstring(m.number), app->number.Get(), num, t.accentInk, DWRITE_TEXT_ALIGNMENT_CENTER);
-        float maxW = r.right - lx - 46;
-        Text(m.name, app->bodyBold.Get(), Rect(lx + 34, ly - 2, lx + 34 + maxW, ly + 16), m.hidden ? t.muted : t.ink);
-        std::wstring state = m.hidden ? L"Masqué · autre ordinateur"
-                                      : std::wstring(m.primary ? L"Principal · " : L"") +
-                                            Plural(CountOn(idx), L"fenêtre", L"fenêtres");
-        Text(state, app->caption.Get(), Rect(lx + 34, ly + 14, lx + 34 + maxW, ly + 30), t.muted);
-
-        // Invite d'envoi au survol quand une sélection existe.
-        if ((sendHot || dropHot) && r.bottom - r.top > 90)
-            Text(dropHot ? L"Relâchez pour placer ici" : L"Envoyer ici", app->bodyBold.Get(),
-                 Rect(r.left, (r.top + r.bottom) / 2 - 4, r.right, (r.top + r.bottom) / 2 + 20), t.accent,
-                 DWRITE_TEXT_ALIGNMENT_CENTER);
-
-        // Boutons de l'écran : en bas, ou en icônes dans le coin si l'écran est dessiné petit.
-        bool compact = r.right - r.left < 250 || r.bottom - r.top < 120;
-        float by = r.bottom - 40, bx = r.left + 10;
-        if (r.bottom - r.top < 120) {
-            by = r.bottom - 38;
-            bx = r.right - 10 - (m.hidden ? 112.f : CountOn(idx) > 0 ? 98.f : 46.f);
-        }
-        if (!m.hidden && CountOn(idx) > 0)
-            bx += Button(bx, by, 30, compact ? L"" : L"Mosaïque", Action::ScreenTile, idx, false, kTiles) + 6;
-        Button(bx, by, 30, compact && !m.hidden ? L"" : m.hidden ? L"Afficher" : L"Masquer", Action::ScreenHide, idx,
-               false, m.hidden ? kView : kHide);
     }
+}
+
+// Liste : le nom de chaque écran et ce qu'on peut y faire.
+void DrawScreenList(D2D1_RECT_F area) {
+    const auto& t = app->theme;
+    Text(L"Écrans", app->title.Get(), Rect(area.left, area.top, area.right, area.top + 34), t.ink);
+    float bx = area.right - Button(area.right, area.top, 34, L"", Action::Menu, -1, false, kMore, true, true) - 8;
+    Button(bx, area.top, 34, L"Tout rapatrier ici", Action::RescueHere, -1, false, kHome, true, true);
+
+    const float top = area.top + 46, gap = 6;
+    const float n = static_cast<float>(app->monitors.size());
+    const float h = std::min(58.f, (area.bottom - top + gap) / n - gap);
+    for (size_t i = 0; i < app->monitors.size(); ++i) {
+        const auto& m = app->monitors[i];
+        const int idx = static_cast<int>(i), count = CountOn(idx);
+        const float y = top + static_cast<float>(i) * (h + gap), middle = y + h / 2;
+        auto r = Rect(area.left, y, area.right, y + h);
+        app->rowRects[i] = r;
+        const bool hot = Targeted(idx);
+        Fill(r, 10, t.surface);
+        if (hot)
+            Fill(r, 10, WithAlpha(t.accent, 0.14f));
+        Stroke(r, 10, hot ? t.accent : t.border, hot ? 2.f : 1.f);
+        AddHit(r, Action::Screen, idx);
+        ScreenNumber(m, r.left + 12, middle - 13, 26);
+
+        const float bh = std::min(32.f, h - 6);
+        float right = r.right - 8;
+        right -= Button(right, middle - bh / 2, bh, m.hidden ? L"Afficher" : L"Masquer", Action::ScreenHide, idx, false,
+                        m.hidden ? kView : kHide, true, true) + 6;
+        if (!m.hidden && count > 0)
+            right -= Button(right, middle - bh / 2, bh, L"Ranger", Action::ScreenTile, idx, false, kTiles, true, true) + 6;
+        const float x = r.left + 50;
+        std::wstring state = m.hidden ? L"Masqué : ses fenêtres reviennent ici"
+                                      : std::wstring(m.primary ? L"Principal · " : L"") + Plural(count, L"fenêtre", L"fenêtres");
+        if (h >= 42) {
+            Text(m.name, app->bodyBold.Get(), Rect(x, middle - 19, right, middle + 1), m.hidden ? t.muted : t.ink);
+            Text(state, app->caption.Get(), Rect(x, middle, right, middle + 18), t.muted);
+        } else {
+            Text(m.name, app->bodyBold.Get(), Rect(x, y, right, y + h), m.hidden ? t.muted : t.ink);
+        }
+    }
+}
+
+void DrawScreens(D2D1_RECT_F area) {
+    app->screenRects.assign(app->monitors.size(), {});
+    app->rowRects.assign(app->monitors.size(), {});
+    if (app->monitors.empty())
+        return;
+    const float list = std::clamp((area.right - area.left) * 0.42f, 370.f, 440.f);
+    DrawMap(Rect(area.left, area.top, area.right - list - 24, area.bottom));
+    DrawScreenList(Rect(area.right - list, area.top, area.right, area.bottom));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -350,10 +392,7 @@ void DrawCard(Card& c, int i, D2D1_RECT_F r, bool fullyVisible) {
         right -= 22;
     }
     if (c.screen >= 0 && c.screen < static_cast<int>(app->monitors.size())) {
-        auto pill = Rect(right - 22, y + 10, right, y + 28);
-        Fill(pill, 9, app->monitors[c.screen].hidden ? WithAlpha(t.danger, 0.18f) : WithAlpha(t.ink, 0.08f));
-        Text(std::to_wstring(app->monitors[c.screen].number), app->badge.Get(), pill,
-             app->monitors[c.screen].hidden ? t.danger : t.muted, DWRITE_TEXT_ALIGNMENT_CENTER);
+        ScreenNumber(app->monitors[c.screen], right - 21, y + 8, 21);
         right -= 28;
     }
     Text(c.win.app, app->bodyBold.Get(), Rect(r.left + 40, y + 2, right, y + 22), t.ink);
@@ -433,7 +472,7 @@ void DrawModes(float right, float y) {
         AddHit(r, Action::Mode, i);
         x += widths[i];
     }
-    Text(L"Disposition", app->caption.Get(), Rect(frame.left - 90, y, frame.left - 10, y + 38), t.muted,
+    Text(L"À l'arrivée", app->caption.Get(), Rect(frame.left - 90, y, frame.left - 10, y + 38), t.muted,
          DWRITE_TEXT_ALIGNMENT_TRAILING);
 }
 
@@ -514,11 +553,11 @@ void ApplyTheme() {
     auto& t = app->theme;
     if (app->dark)
         t = {Hex(0x14171D), Hex(0x1C2028), Hex(0x252A34), Hex(0x2E3440), Hex(0xE9EDF3), Hex(0xA0A9B8),
-             Hex(0x6B7586), Hex(0x5B8CFF), Hex(0x7AA2FF), Hex(0xFFFFFF), Hex(0x3CC486), Hex(0xFF6B63),
+             Hex(0x6B7586), Hex(0x7C5CF5), Hex(0x9279FF), Hex(0xFFFFFF), Hex(0x3CC486), Hex(0xFF6B63),
              Hex(0x2A303B)};
     else
         t = {Hex(0xF4F6FA), Hex(0xFFFFFF), Hex(0xF1F4FA), Hex(0xDCE3EE), Hex(0x1D2737), Hex(0x5F6B7E),
-             Hex(0x98A3B5), Hex(0x2D68DC), Hex(0x2558BE), Hex(0xFFFFFF), Hex(0x1A8F5A), Hex(0xD2423C),
+             Hex(0x98A3B5), Hex(0x6A3DE8), Hex(0x5930C9), Hex(0xFFFFFF), Hex(0x1A8F5A), Hex(0xD2423C),
              Hex(0xE3E9F2)};
     EnableDarkMenus(app->dark);
 }
@@ -545,38 +584,7 @@ void Paint() {
     auto size = app->target->GetSize();
     float w = size.width, h = size.height;
 
-    // En-tête
-    Text(L"Nid", app->title.Get(), Rect(kPad, 16, 200, 44), t.ink);
-    Text(L"Choisissez où vont vos fenêtres : cliquez pour les choisir, puis sur un écran.", app->body.Get(),
-         Rect(kPad, 44, w - kPad - 330, 66), t.muted);
-    Button(w - kPad, 22, 36, L"", Action::Menu, -1, false, kMore, true, true);
-    Button(w - kPad - 46, 22, 36, L"Tout rapatrier ici", Action::RescueHere, -1, false, kHome, true, true);
-
-    float y = 82;
-    // Bandeau d'état : écran masqué ou message éphémère.
-    std::wstring banner;
-    bool warn = false;
-    std::wstring hiddenNames;
-    for (const auto& m : app->monitors)
-        if (m.hidden)
-            hiddenNames += (hiddenNames.empty() ? L"" : L", ") + std::wstring(L"écran ") + std::to_wstring(m.number);
-    // Les messages éphémères vont dans le pied de page : rien ne bouge sous la souris.
-    if (!hiddenNames.empty()) {
-        hiddenNames[0] = L'É';
-        banner = hiddenNames + L" masqué : ce qui s'y ouvre revient ici automatiquement.";
-        warn = true;
-    }
-    if (!banner.empty()) {
-        auto r = Rect(kPad, y, w - kPad, y + 40);
-        Fill(r, 10, WithAlpha(t.accent, app->dark ? 0.16f : 0.08f));
-        Icon(warn ? kHide : kCheck, Rect(r.left + 10, r.top, r.left + 34, r.bottom), t.accent);
-        Text(banner, app->body.Get(), Rect(r.left + 40, r.top, r.right - 170, r.bottom), t.ink);
-        if (warn)
-            Text(L"Ctrl+Alt+H pour basculer", app->caption.Get(), Rect(r.right - 180, r.top, r.right - 14, r.bottom),
-                 t.muted, DWRITE_TEXT_ALIGNMENT_TRAILING);
-        y += 52;
-    }
-
+    float y = 18;
     DrawScreens(Rect(kPad, y, w - kPad, y + kMapH));
     y += kMapH + 18;
 

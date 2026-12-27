@@ -5,6 +5,7 @@
 
 #include "core/guard.h"
 #include "ui/app.h"
+#include "ui/update.h"
 
 namespace nid::ui {
 namespace {
@@ -17,6 +18,7 @@ enum MenuId : UINT {
     kToggleSecondary,
     kAutostart,
     kElevate,
+    kUpdate,
     kQuit,
     kHideBase = 200, // + index d'écran
 };
@@ -89,6 +91,7 @@ void ShowMainMenu(POINT at) {
     if (!SelfElevated())
         AppendMenuW(menu, MF_STRING, kElevate, L"Relancer en administrateur");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, kUpdate, L"Rechercher une mise à jour…");
     AppendMenuW(menu, MF_STRING, kQuit, L"Quitter Nid");
 
     SetForegroundWindow(app->hwnd); // sinon le menu ne se ferme pas en cliquant ailleurs
@@ -108,7 +111,12 @@ void ShowMainMenu(POINT at) {
         SetAutostart(!AutostartEnabled());
     else if (cmd == kElevate)
         RelaunchElevated();
-    else if (cmd == kQuit)
+    else if (cmd == kUpdate) {
+        if (update::Check(app->hwnd, {L"Nid", L"Nid", NID_VERSION})) {
+            update::InstallOnExit();
+            Quit();
+        }
+    } else if (cmd == kQuit)
         Quit();
 }
 

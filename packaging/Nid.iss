@@ -3,7 +3,7 @@
   #define SourceRoot AddBackslash(SourcePath) + ".."
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #ifndef ExePath
   #define ExePath SourceRoot + "\dist\Nid.exe"
@@ -59,13 +59,26 @@ Source: "{#SourceRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Nid"; Filename: "{app}\Nid.exe"
-Name: "{userdesktop}\Nid"; Filename: "{app}\Nid.exe"; Tasks: desktopicon
+Name: "{userdesktop}\Nid"; Filename: "{app}\Nid.exe"; Tasks: desktopicon; Check: Fresh
 
 [Registry]
 ; Même valeur que l'option « Lancer au démarrage » de Nid : les deux restent synchronisées.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Nid"; ValueData: """{app}\Nid.exe"" --tray"; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Nid"; ValueData: """{app}\Nid.exe"" --tray"; Tasks: autostart; Check: Fresh
 ; À la désinstallation, l'entrée est retirée même si elle a été activée depuis Nid.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Nid"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\Nid.exe"; Description: "Lancer Nid"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Nid.exe"; Flags: nowait skipifnotsilent; Check: Updating
+
+[Code]
+// Mise à jour lancée depuis l'application : elle se rouvre ensuite, et les choix faits depuis (raccourci, démarrage) sont gardés.
+function Updating(): Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;
+
+function Fresh(): Boolean;
+begin
+  Result := not Updating();
+end;

@@ -4,6 +4,7 @@
 #include <shellapi.h>
 
 #include "ui/app.h"
+#include "ui/update.h"
 
 // Nid.exe [--tray]   --tray : démarre dans la zone de notification, sans fenêtre.
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
@@ -16,6 +17,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             tray = true;
     LocalFree(argv);
     int code = nid::ui::Run(tray);
+    update::LaunchInstaller();
     CoUninitialize();
     return code;
 }

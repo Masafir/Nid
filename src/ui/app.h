@@ -71,7 +71,7 @@ struct App {
 
     // Mise en page et interactions
     std::vector<Hit> hits;
-    std::vector<D2D1_RECT_F> screenRects; // tuiles de la carte, par écran
+    std::vector<D2D1_RECT_F> screenRects, rowRects; // sur le plan et dans la liste, par écran
     D2D1_RECT_F cardsArea{};
     float scroll = 0, contentHeight = 0;
     Action hoverAction = Action::None;

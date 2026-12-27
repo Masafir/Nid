@@ -311,11 +311,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             if (app->dragging) {
                 app->dragPt = {x, y};
                 app->dropScreen = -1;
-                for (size_t i = 0; i < app->screenRects.size(); ++i) {
-                    const auto& r = app->screenRects[i];
-                    if (!app->monitors[i].hidden && x >= r.left && x < r.right && y >= r.top && y < r.bottom)
-                        app->dropScreen = static_cast<int>(i);
-                }
+                for (const auto* rects : {&app->screenRects, &app->rowRects})
+                    for (size_t i = 0; i < rects->size(); ++i) {
+                        const auto& r = (*rects)[i];
+                        if (!app->monitors[i].hidden && x >= r.left && x < r.right && y >= r.top && y < r.bottom)
+                            app->dropScreen = static_cast<int>(i);
+                    }
                 Invalidate();
                 return 0;
             }
