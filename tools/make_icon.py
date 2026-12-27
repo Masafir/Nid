@@ -1,38 +1,74 @@
 """Génère assets/nid.png et assets/nid.ico (Pillow requis)."""
 import io
+import math
 import struct
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-S = 1024
+K = 16  # dessin sur une grille de 64, comme les icônes de Kif-Kif, P'tit Bac et Vélin
+S = 64 * K
 root = Path(__file__).resolve().parent.parent / "assets"
 root.mkdir(exist_ok=True)
 
-# Dégradé diagonal bleu Plume -> sarcelle : même famille que Mue et Plume.
-grad = Image.new("RGBA", (S, S))
-a, b = (45, 104, 220), (20, 160, 150)
-px = grad.load()
-for y in range(S):
-    for x in range(S):
-        t = (x + y) / (2 * S)
-        px[x, y] = tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
-mask = Image.new("L", (S, S), 0)
-ImageDraw.Draw(mask).rounded_rectangle((40, 40, S - 40, S - 40), radius=230, fill=255)
-icon = Image.new("RGBA", (S, S))
-icon.paste(grad, (0, 0), mask)
+CREAM, INK, WHITE, WOOD = (255, 244, 224), (42, 24, 64), (255, 255, 255), (222, 146, 84)
+RED, YELLOW, GREEN, BLUE, VIOLET = (239, 91, 76), (255, 192, 70), (28, 168, 143), (74, 120, 238), (106, 61, 232)
 
-d = ImageDraw.Draw(icon)
-white = (255, 255, 255, 255)
-soft = (255, 255, 255, 150)
-# Trois fenêtres rangées : une grande à gauche, deux à droite.
-L, T, R, B, g = 215, 250, 809, 690, 34
-mid = (L + R) // 2
-d.rounded_rectangle((L, T, mid - g // 2, B), radius=48, fill=white)
-d.rounded_rectangle((mid + g // 2, T, R, (T + B) // 2 - g // 2), radius=48, fill=white)
-d.rounded_rectangle((mid + g // 2, (T + B) // 2 + g // 2, R, B), radius=48, fill=soft)
-# Le nid : un arc qui les recueille.
-d.arc((150, 430, S - 150, 880), start=20, end=160, fill=white, width=56)
 
+def turn(points, angle, cx=32, cy=32):
+    a = math.radians(angle)
+    return [(cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a), cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a)) for x, y in points]
+
+
+def arc(cx, cy, r, a, b, n=40):
+    return [(cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
+
+
+def rect(x, y, w, h, r):
+    return (arc(x + w - r, y + r, r, -90, 0, 10) + arc(x + w - r, y + h - r, r, 0, 90, 10) + arc(x + r, y + h - r, r, 90, 180, 10)
+            + arc(x + r, y + r, r, 180, 270, 10))
+
+
+def curve(*p, n=30):
+    """Courbe de Bézier cubique."""
+    return [tuple(sum(c * q[k] for c, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), p)) for k in (0, 1))
+            for t in (i / n for i in range(n + 1))]
+
+
+def stroke(d, points, width, color=INK):
+    p = [(x * K, y * K) for x, y in points]
+    r = width * K / 2
+    d.line(p, fill=color, width=round(width * K))
+    for x, y in p:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=color)
+
+
+def shape(d, points, fill, width=4):
+    d.polygon([(x * K, y * K) for x, y in points], fill=fill)
+    if width:
+        stroke(d, points + points[:1], width)
+
+
+def draw(small):
+    """Trois fenêtres rangées dans un nid."""
+    icon = Image.new("RGBA", (S, S))
+    d = ImageDraw.Draw(icon)
+    d.rounded_rectangle((0, 0, S - 1, S - 1), radius=14 * K, fill=CREAM)
+    if small:
+        for r, c in ((rect(8, 9, 22, 46, 4), VIOLET), (rect(34, 9, 22, 21, 4), YELLOW), (rect(34, 34, 22, 21, 4), GREEN)):
+            shape(d, r, c, 5)
+        return icon
+    for r, c in ((rect(16, 8, 15, 34, 4), VIOLET), (rect(33, 8, 15, 15, 4), YELLOW), (rect(33, 25, 15, 20, 4), GREEN)):
+        shape(d, turn(r, -5), c)
+    for a, b in (((8, 34), (18, 44)), ((56, 33), (47, 43)), ((6, 46), (14, 47)), ((58, 45), (50, 47))):  # brindilles
+        stroke(d, [a, b], 3.6)
+    nest = arc(16, 43, 5, 180, 270, 10) + arc(48, 43, 5, 270, 360, 10) + curve((53, 43), (53, 61), (11, 61), (11, 43))
+    shape(d, nest, WOOD)
+    for a, b in (((17, 44), (25, 49)), ((29, 43.5), (38, 46)), ((47, 44), (39, 50.5)), ((27, 53), (34, 51))):
+        stroke(d, [a, b], 2.2)
+    return icon
+
+
+icon, small = draw(False), draw(True)
 icon.resize((256, 256), Image.LANCZOS).save(root / "nid.png")
 
 
@@ -59,7 +95,7 @@ def dib(img):
 sizes = [16, 20, 24, 32, 40, 48, 64, 96, 256]
 entries = []
 for s in sizes:
-    img = icon.resize((s, s), Image.LANCZOS)
+    img = (small if s <= 24 else icon).resize((s, s), Image.LANCZOS)
     if s == 256:
         buf = io.BytesIO()
         img.save(buf, "PNG")
