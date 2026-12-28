@@ -11,6 +11,7 @@ namespace nid::ui {
 namespace {
 
 constexpr UINT kTrayId = 1;
+constexpr update::Product kProduct{L"Nid", L"Nid", NID_VERSION};
 
 enum MenuId : UINT {
     kOpen = 100,
@@ -19,6 +20,7 @@ enum MenuId : UINT {
     kAutostart,
     kElevate,
     kUpdate,
+    kDaily,
     kQuit,
     kHideBase = 200, // + index d'écran
 };
@@ -39,6 +41,17 @@ std::wstring Tip() {
 }
 
 } // namespace
+
+void WatchUpdates() {
+    update::Watch(app->hwnd, WM_UPDATE, kProduct);
+}
+
+void SearchUpdate() {
+    if (update::Check(app->hwnd, kProduct)) {
+        update::InstallOnExit();
+        Quit();
+    }
+}
 
 void AddTrayIcon() {
     auto nid = BaseData();
@@ -91,7 +104,8 @@ void ShowMainMenu(POINT at) {
     if (!SelfElevated())
         AppendMenuW(menu, MF_STRING, kElevate, L"Relancer en administrateur");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, kUpdate, L"Rechercher une mise à jour…");
+    update::AddToMenu(menu, kUpdate, kDaily, kProduct);
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, kQuit, L"Quitter Nid");
 
     SetForegroundWindow(app->hwnd); // sinon le menu ne se ferme pas en cliquant ailleurs
@@ -111,12 +125,11 @@ void ShowMainMenu(POINT at) {
         SetAutostart(!AutostartEnabled());
     else if (cmd == kElevate)
         RelaunchElevated();
-    else if (cmd == kUpdate) {
-        if (update::Check(app->hwnd, {L"Nid", L"Nid", NID_VERSION})) {
-            update::InstallOnExit();
-            Quit();
-        }
-    } else if (cmd == kQuit)
+    else if (cmd == kUpdate)
+        SearchUpdate();
+    else if (cmd == kDaily)
+        update::SetDaily(kProduct, !update::Daily(kProduct));
+    else if (cmd == kQuit)
         Quit();
 }
 

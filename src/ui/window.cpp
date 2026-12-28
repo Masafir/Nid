@@ -168,6 +168,9 @@ void SetHidden(std::vector<std::wstring> ids) {
 
 void Execute(Action a, int index) {
     switch (a) {
+    case Action::Update:
+        SearchUpdate();
+        break;
     case Action::Menu: {
         POINT p;
         GetCursorPos(&p);
@@ -442,6 +445,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             break;
         }
         return 0;
+    case WM_UPDATE:
+        Invalidate();
+        return 0;
     case WM_NID_SHOW:
         ShowUi();
         return 0;
@@ -674,6 +680,7 @@ int Run(bool startHidden) {
                       RegisterHotKey(hwnd, kHotRescue, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'R');
     if (!startHidden)
         ShowUi();
+    WatchUpdates();
     if (!state.hotkeysOk)
         Notice(L"Un raccourci Ctrl+Alt (N, H ou R) est déjà pris par une autre application.", 8000);
 

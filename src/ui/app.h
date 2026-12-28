@@ -20,10 +20,12 @@ using Microsoft::WRL::ComPtr;
 
 constexpr UINT WM_TRAY = WM_APP + 1;
 constexpr UINT WM_NID_SHOW = WM_APP + 2; // envoyé par une seconde instance
+constexpr UINT WM_UPDATE = WM_APP + 3;   // une nouvelle version est peut-être connue
 
 enum class Action {
     None,
     Menu,
+    Update,      // installer la nouvelle version
     RescueHere,  // tout rapatrier sur l'écran d'accueil
     Screen,      // clic sur un écran de la carte : y envoyer la sélection
     ScreenTile,  // organiser en mosaïque les fenêtres de cet écran
@@ -111,6 +113,8 @@ std::wstring ScreenLabel(int index);
 
 // tray.cpp
 void AddTrayIcon();
+void WatchUpdates();
+void SearchUpdate();
 void RemoveTrayIcon();
 void UpdateTrayTip();
 void TrayBalloon(const std::wstring& title, const std::wstring& text);

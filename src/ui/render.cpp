@@ -5,6 +5,7 @@
 
 #include "core/guard.h"
 #include "ui/app.h"
+#include "ui/update.h"
 
 namespace nid::ui {
 namespace {
@@ -16,7 +17,8 @@ constexpr float kFooterH = 64.f;
 
 // Glyphes Segoe Fluent Icons / MDL2.
 constexpr wchar_t kMore = 0xE712, kCheck = 0xE73E, kKeep = 0xE73F, kFull = 0xE740, kTiles = 0xECA5, kView = 0xE890,
-                  kHide = 0xED1A, kShield = 0xEA18, kWindow = 0xE8A7, kHome = 0xE80F, kMinimized = 0xE921;
+                  kHide = 0xED1A, kShield = 0xEA18, kWindow = 0xE8A7, kHome = 0xE80F, kMinimized = 0xE921,
+                  kDownload = 0xE896;
 
 D2D1_COLOR_F Hex(uint32_t rgb, float a = 1.f) {
     return D2D1::ColorF(rgb, a);
@@ -305,7 +307,14 @@ void DrawScreenList(D2D1_RECT_F area) {
     const auto& t = app->theme;
     Text(L"Écrans", app->title.Get(), Rect(area.left, area.top, area.right, area.top + 34), t.ink);
     float bx = area.right - Button(area.right, area.top, 34, L"", Action::Menu, -1, false, kMore, true, true) - 8;
-    Button(bx, area.top, 34, L"Tout rapatrier ici", Action::RescueHere, -1, false, kHome, true, true);
+    bx -= Button(bx, area.top, 34, L"Tout rapatrier ici", Action::RescueHere, -1, false, kHome, true, true) + 8;
+    if (const std::wstring version = update::Available(); !version.empty()) {
+        std::wstring label = L"Mise à jour " + version; // raccourci si la place manque
+        const float room = bx - area.left - TextWidth(app->title.Get(), L"Écrans") - 12 - 52;
+        if (TextWidth(app->button.Get(), label) > room)
+            label = TextWidth(app->button.Get(), L"Mise à jour") > room ? L"" : L"Mise à jour";
+        Button(bx, area.top, 34, label, Action::Update, -1, true, kDownload, true, true);
+    }
 
     const float top = area.top + 46, gap = 6;
     const float n = static_cast<float>(app->monitors.size());

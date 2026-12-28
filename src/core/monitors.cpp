@@ -71,8 +71,10 @@ int Height(const RECT& r) {
 std::vector<Monitor> EnumerateMonitors() {
     std::vector<Monitor> list;
     EnumDisplayMonitors(nullptr, nullptr, Collect, reinterpret_cast<LPARAM>(&list));
-    // Ordre de lecture : de gauche à droite, puis de haut en bas.
+    // L'écran principal d'abord : c'est toujours le 1. Puis les autres, de gauche à droite et de haut en bas.
     std::sort(list.begin(), list.end(), [](const Monitor& a, const Monitor& b) {
+        if (a.primary != b.primary)
+            return a.primary;
         if (a.bounds.left != b.bounds.left)
             return a.bounds.left < b.bounds.left;
         return a.bounds.top < b.bounds.top;
@@ -81,9 +83,6 @@ std::vector<Monitor> EnumerateMonitors() {
     for (size_t i = 0; i < list.size(); ++i) {
         auto& m = list[i];
         m.number = static_cast<int>(i) + 1;
-        // Le numéro Windows (\\.\DISPLAY2 → 2) est celui que montre « Identifier » dans les paramètres.
-        if (auto pos = m.device.find_last_not_of(L"0123456789"); pos != std::wstring::npos && pos + 1 < m.device.size())
-            m.number = _wtoi(m.device.c_str() + pos + 1);
         auto it = displays.find(m.device);
         if (it != displays.end()) {
             m.id = it->second.path;

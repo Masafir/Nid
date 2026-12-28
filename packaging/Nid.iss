@@ -3,7 +3,7 @@
   #define SourceRoot AddBackslash(SourcePath) + ".."
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #ifndef ExePath
   #define ExePath SourceRoot + "\dist\Nid.exe"
@@ -62,6 +62,10 @@ Name: "{userprograms}\Nid"; Filename: "{app}\Nid.exe"
 Name: "{userdesktop}\Nid"; Filename: "{app}\Nid.exe"; Tasks: desktopicon; Check: Fresh
 
 [Registry]
+; Date de la dernière recherche de mise à jour, écrite par l'application.
+Root: HKCU; Subkey: "Software\Masafir"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates"; Flags: dontcreatekey uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Masafir\Updates\Nid"; Flags: dontcreatekey uninsdeletekey
 ; Même valeur que l'option « Lancer au démarrage » de Nid : les deux restent synchronisées.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Nid"; ValueData: """{app}\Nid.exe"" --tray"; Tasks: autostart; Check: Fresh
 ; À la désinstallation, l'entrée est retirée même si elle a été activée depuis Nid.
