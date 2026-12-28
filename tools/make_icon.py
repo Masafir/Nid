@@ -10,7 +10,7 @@ S = 64 * K
 root = Path(__file__).resolve().parent.parent / "assets"
 root.mkdir(exist_ok=True)
 
-CREAM, INK, WHITE, WOOD = (255, 244, 224), (42, 24, 64), (255, 255, 255), (222, 146, 84)
+CREAM, INK, WHITE = (255, 244, 224), (42, 24, 64), (255, 255, 255)
 RED, YELLOW, GREEN, BLUE, VIOLET = (239, 91, 76), (255, 192, 70), (28, 168, 143), (74, 120, 238), (106, 61, 232)
 LINE = 0.58  # finesse du contour
 
@@ -52,7 +52,7 @@ def shape(d, points, fill, width=4):
 
 
 def draw(small):
-    """Trois fenêtres rangées dans un nid."""
+    """Trois fenêtres rangées côte à côte."""
     icon = Image.new("RGBA", (S, S))
     d = ImageDraw.Draw(icon)
     d.rounded_rectangle((0, 0, S - 1, S - 1), radius=14 * K, fill=CREAM)
@@ -60,14 +60,9 @@ def draw(small):
         for r, c in ((rect(8, 9, 22, 46, 4), VIOLET), (rect(34, 9, 22, 21, 4), YELLOW), (rect(34, 34, 22, 21, 4), GREEN)):
             shape(d, r, c, 5)
         return icon
-    for r, c in ((rect(16, 8, 15, 34, 4), VIOLET), (rect(33, 8, 15, 15, 4), YELLOW), (rect(33, 25, 15, 20, 4), GREEN)):
-        shape(d, turn(r, -5), c)
-    for a, b in (((8, 34), (18, 44)), ((56, 33), (47, 43)), ((6, 46), (14, 47)), ((58, 45), (50, 47))):  # brindilles
-        stroke(d, [a, b], 3.6)
-    nest = arc(16, 43, 5, 180, 270, 10) + arc(48, 43, 5, 270, 360, 10) + curve((53, 43), (53, 61), (11, 61), (11, 43))
-    shape(d, nest, WOOD)
-    for a, b in (((17, 44), (25, 49)), ((29, 43.5), (38, 46)), ((47, 44), (39, 50.5)), ((27, 53), (34, 51))):
-        stroke(d, [a, b], 2.2)
+    for x, y, w, h, c in ((11, 11, 20, 42, VIOLET), (34, 11, 19, 19.5, YELLOW), (34, 33.5, 19, 19.5, GREEN)):
+        shape(d, rect(x, y, w, h, 4), c)
+        stroke(d, [(x + 4.8, y + 5.2), (x + w - 9, y + 5.2)], 2.4, WHITE)  # barre de titre
     return icon
 
 
